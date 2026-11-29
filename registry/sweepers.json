@@ -1,8 +1,11 @@
 {
   "schema": "sweepcheck-registry-2",
-  "updated": "2026-11-15",
+  "updated": "2026-11-28",
   "license": "CC-BY-4.0",
-  "fingerprint": ["c4d66de8", "b269681d"],
+  "fingerprint": [
+    "c4d66de8",
+    "b269681d"
+  ],
   "delegates": [
     {
       "address": "0xcefd060da801a3f004d6b307f4cab943d1c9b45b",
@@ -29,7 +32,7 @@
       "label": "Generic executor used by key-testing bots (Base)",
       "evidence": "reverify-pending",
       "verified": null,
-      "note": "RPC check 2026-11-15: no delegation code observed — eth_getCode returns 3,335 bytes of ordinary contract bytecode (a deployed contract, not an 0xef0100 delegation) and neither forwarder fingerprint selector (0xc4d66de8 / 0xb269681d) is present, so sweeper behavior remains unconfirmed. Kept conservative rather than raised to checked-live."
+      "note": "RPC check 2026-11-15: no delegation code observed \u2014 eth_getCode returns 3,335 bytes of ordinary contract bytecode (a deployed contract, not an 0xef0100 delegation) and neither forwarder fingerprint selector (0xc4d66de8 / 0xb269681d) is present, so sweeper behavior remains unconfirmed. Kept conservative rather than raised to checked-live."
     },
     {
       "address": "0x9db96924a0b0b9a83fe2368b29539561a9c696d8",
@@ -68,6 +71,25 @@
       "evidence": "reverify-pending",
       "verified": null,
       "note": "Attackers' own collector wallets also delegate to this. Flag the collector address, never this delegate by itself."
+    },
+    {
+      "address": "0xa19160b1b01396da5fb72927c033fd71c62d79df",
+      "chain": "bsc",
+      "kind": "sweeper",
+      "label": "Forwarder sweeper, destination()-only variant (BNB Chain)",
+      "forwardsTo": "0x02b1c6cae421cee79836f7a13cd2dd19f684a6be",
+      "evidence": "checked-live",
+      "verified": "2026-11-28",
+      "note": "Most-used delegate in the NLC incident: 65 of 116 compromised wallets among the 222 blacklisted on token 0xDBf04058821BEE93a04ffa5b70D441A51a9afB22. Bytecode is 1,524 bytes and contains destination() (0xb269681d) but NOT initialize(address) (0xc4d66de8), so the two-selector fingerprint does not match it. Confirmed by reading destination() live on delegated victim wallets."
+    },
+    {
+      "address": "0xb038def033abf8bccfc16f917f037dfd1a014217",
+      "chain": "bsc",
+      "kind": "sweeper",
+      "label": "Forwarder sweeper, destination()-only variant, large build (BNB Chain)",
+      "evidence": "checked-live",
+      "verified": "2026-11-28",
+      "note": "Seen on 1 of the 222 blacklisted wallets in the same scan. Bytecode is 9,426 bytes, contains destination() (0xb269681d) but NOT initialize(address) (0xc4d66de8)."
     }
   ],
   "spenders": [
@@ -89,42 +111,42 @@
     {
       "address": "0x000000000022d473030f116ddee9f6b43ac78ba3",
       "kind": "router",
-      "label": "Permit2 (shared approval contract used by most major routers — routine by itself, but it means the real spender is one layer down; see the permit2 section)"
+      "label": "Permit2 (shared approval contract used by most major routers \u2014 routine by itself, but it means the real spender is one layer down; see the permit2 section)"
     },
     {
       "address": "0x9db96924a0b0b9a83fe2368b29539561a9c696d8",
       "kind": "attacker",
-      "label": "EIP-7702 forwarder sweeper (BNB Chain) — attacker-controlled delegate, can move anything in a wallet delegated to it"
+      "label": "EIP-7702 forwarder sweeper (BNB Chain) \u2014 attacker-controlled delegate, can move anything in a wallet delegated to it"
     },
     {
       "address": "0x86e415756170ef48e0e9052b8a8a7bd4783a77ca",
       "kind": "attacker",
-      "label": "EIP-7702 forwarder sweeper (BNB Chain) — attacker-controlled delegate, can move anything in a wallet delegated to it"
+      "label": "EIP-7702 forwarder sweeper (BNB Chain) \u2014 attacker-controlled delegate, can move anything in a wallet delegated to it"
     },
     {
       "address": "0xe25db171b622ce6f9e262a0ac84d73790bb54365",
       "kind": "attacker",
-      "label": "EIP-7702 forwarder sweeper (BNB Chain) — attacker-controlled delegate, can move anything in a wallet delegated to it"
+      "label": "EIP-7702 forwarder sweeper (BNB Chain) \u2014 attacker-controlled delegate, can move anything in a wallet delegated to it"
     },
     {
       "address": "0xcefd060da801a3f004d6b307f4cab943d1c9b45b",
       "kind": "attacker",
-      "label": "EIP-7702 forwarder sweeper (Optimism) — attacker-controlled delegate, can move anything in a wallet delegated to it"
+      "label": "EIP-7702 forwarder sweeper (Optimism) \u2014 attacker-controlled delegate, can move anything in a wallet delegated to it"
     },
     {
       "address": "0x7c802f062c67058d0dd40b041204b960e8bde26a",
       "kind": "attacker",
-      "label": "EIP-7702 forwarder sweeper (Base) — attacker-controlled delegate, can move anything in a wallet delegated to it"
+      "label": "EIP-7702 forwarder sweeper (Base) \u2014 attacker-controlled delegate, can move anything in a wallet delegated to it"
     },
     {
       "address": "0x57678b37823e47b13c17cab41b1e9c264c9d93a3",
       "kind": "attacker",
-      "label": "Generic executor used by key-testing bots (Base) — suspicious delegate, treat as attacker-controlled"
+      "label": "Generic executor used by key-testing bots (Base) \u2014 suspicious delegate, treat as attacker-controlled"
     },
     {
       "address": "0x63c0c19a282a1b52b07dd5a65b58948a07dae32b",
       "kind": "safe",
-      "label": "MetaMask Smart Account delegate (official EIP-7702 delegator) — legitimate; listed here only because it appears as a Permit2/allowance candidate"
+      "label": "MetaMask Smart Account delegate (official EIP-7702 delegator) \u2014 legitimate; listed here only because it appears as a Permit2/allowance candidate"
     }
   ],
   "collectors": [
@@ -137,7 +159,7 @@
       ],
       "evidence": "checked-live",
       "verified": "2026-11-01",
-      "note": "~1.26M txs sent at verification; re-checked 2026-11-02: holds 1.6514 BNB, actively receiving (1,000 most-recent txs span <24h) — ongoing operation"
+      "note": "~1.26M txs sent at verification; re-checked 2026-11-02: holds 1.6514 BNB, actively receiving (1,000 most-recent txs span <24h) \u2014 ongoing operation Re-confirmed 2026-11-28: receives from 106 of the 116 EIP-7702-delegated wallets among the 222 still blacklisted on token 0xDBf04058821BEE93a04ffa5b70D441A51a9afB22, and from the wallet that deployed that project's original token (0x8e358786CC30521307291A4202e2eb6dB79e04d9)."
     },
     {
       "address": "0x091a301419f95eb007a6816220b13f2a6be89883",
@@ -160,6 +182,14 @@
       "evidence": "reverify-pending",
       "verified": null,
       "note": "Forwarding destination recorded from the delegate's storage read on 2026-11-03; collector balance and activity not yet independently verified on-chain."
+    },
+    {
+      "address": "0x4687239ed32da83ee49bd783094c80cea0a320d4",
+      "chain": "bsc",
+      "role": "sweeper destination (collector)",
+      "evidence": "checked-live",
+      "verified": "2026-11-28",
+      "note": "Third collector seen in the NLC scan; 1 of the 116 delegated wallets forwards here. Plain EOA, no code."
     }
   ],
   "executionRelays": [
@@ -172,12 +202,13 @@
       ],
       "evidence": "checked-live",
       "verified": "2026-11-02",
-      "note": "50 outgoing txs in a 90-min window, all calling selector 0xa516a5bf against 8 different victim-controlled addresses; selector identified 2026-11-15 via the openchain.xyz signature directory as execute(address[],uint256[],bytes[]) — a batch executor call (verified 2026-11-15)"
+      "note": "50 outgoing txs in a 90-min window, all calling selector 0xa516a5bf against 8 different victim-controlled addresses; selector identified 2026-11-15 via the openchain.xyz signature directory as execute(address[],uint256[],bytes[]) \u2014 a batch executor call (verified 2026-11-15)"
     }
   ],
   "fingerprintNotes": {
     "initialize(address)": "0xc4d66de8",
     "destination()": "0xb269681d",
-    "forwards": "native coin from storage slot 0"
+    "forwards": "native coin from storage slot 0",
+    "partialMatch": "destination() (0xb269681d) present WITHOUT initialize(address) is a real sweeper family, not a miss. Treat destination() plus a non-zero forwarding address in the delegated account's own storage slot 0 as a sweeper; destination() with an empty slot 0 as suspicious. Added after 0xa19160b1\u2026 accounted for 65 of 116 compromised wallets in one incident."
   }
 }

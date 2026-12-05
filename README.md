@@ -13,7 +13,11 @@ Built while helping a real victim, a retired veteran whose wallets were swept, a
 - Open `index.html` in any browser, or host it free on GitHub Pages (Settings → Pages → deploy from branch).
 - One file, no build step, no backend.
 - **CLI:** `node bin/sweepcheck 0xYourAddress` — same checks, exit codes `0` clean / `1` sweeper / `2` usage-or-network. Flags: `--chains base,ethereum`, `--token 0x..`, `--permit2` (full-history Permit2 event-log scan — finds approvals to unknown spenders), `--forensics` (read-only forensic timeline: recent txs + token transfers, approval-then-used correlations, outflows to known-bad addresses), `--json`, `--help`.
-- **MCP server:** `node bin/sweepcheck-mcp` for AI agents (tools `check_wallet`, `get_registry`). Config: `{ "mcpServers": { "sweepcheck": { "command": "node", "args": ["/path/to/sweepcheck/bin/sweepcheck-mcp"] } } }`.
+- **MCP server** for AI agents (read-only tools `check_wallet`, `get_registry`):
+  - Local (npm): `{ "mcpServers": { "sweepcheck": { "command": "npx", "args": ["-y", "sweepcheck", "mcp"] } } }`
+  - Hosted (no install): Streamable HTTP at `https://sweepcheck-lime.vercel.app/api/mcp`
+  - From a clone: `node bin/sweepcheck-mcp`
+  - Registry name: `io.github.cantstop113/sweepcheck`
 - **Hosted API:** `POST https://sweepcheck-lime.vercel.app/api/check` with `{"address":"0x.."}` — same result shape, CORS open, contract in [API.md](API.md).
 
 ## Sweeper registry

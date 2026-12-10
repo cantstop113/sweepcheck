@@ -2,6 +2,10 @@
 
 Dated changes to `registry/sweepers.json` (and the feed's schema). Newest first. The feed's `updated` field matches the newest entry here.
 
+## 2026-12-10
+
+- **Reconciliation**: collector `0x4687239e…` given its required `fedBy` → `0xb038def0…`, and delegate `0xb038def0…` given the matching `forwardsTo` → `0x4687239e…`. Both read from the 2026-11-28 NLC frozen-wallet scan: the sole wallet delegated to `0xb038def0…` returns `0x4687239e…` from a live `destination()` read, and the collector/delegate counts reconcile exactly (106→`0x02b1c6ca…`, 7→`0x091a3014…`, 1→`0x4687239e…`). Fixes the `fedBy` smoke failure.
+
 ## 2026-11-17
 
 - **Forensics engine (investigation layer):** `check(..., { forensics: true })` + `--forensics` (CLI) + `forensics` (MCP arg, hosted body) rebuild a read-only forensic timeline per chain from the explorer's account-history API (`txlist` + `tokentx`, newest 200 of each): classified ordered timeline (`transfer` / `token-transfer` / `approval` / `contract-call` / `contract-creation` / `self`, direction, reverted flag, registry labels) plus three correlations that each name their transaction hashes — **approval later used** (danger for known-bad spenders, info for known routers, warn for unrecognized), **outflow to a known-bad address** (danger when value moved, warn for a zero-value interaction), and **reverted approval attempt** (info, explicitly "did not take effect"). Chains without a keyless account-history API (bsc, linea) report `available: false` honestly — detection checks still run; a rate-limited/blocked request is an honest `error` with a partial verdict. Zero deps, both `api.js` copies byte-identical; `test/forensics.js` e2e (forced 429 retry, danger → exit 1, unavailable → exit 0) wired into CI.

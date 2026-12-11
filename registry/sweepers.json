@@ -1,6 +1,6 @@
 {
   "schema": "sweepcheck-registry-2",
-  "updated": "2026-11-28",
+  "updated": "2026-12-10",
   "license": "CC-BY-4.0",
   "fingerprint": [
     "c4d66de8",
@@ -87,9 +87,10 @@
       "chain": "bsc",
       "kind": "sweeper",
       "label": "Forwarder sweeper, destination()-only variant, large build (BNB Chain)",
+      "forwardsTo": "0x4687239ed32da83ee49bd783094c80cea0a320d4",
       "evidence": "checked-live",
       "verified": "2026-11-28",
-      "note": "Seen on 1 of the 222 blacklisted wallets in the same scan. Bytecode is 9,426 bytes, contains destination() (0xb269681d) but NOT initialize(address) (0xc4d66de8)."
+      "note": "Seen on 1 of the 222 blacklisted wallets in the same scan. Bytecode is 9,426 bytes, contains destination() (0xb269681d) but NOT initialize(address) (0xc4d66de8). Its delegated wallet's destination() read 0x4687239e\u2026 live on 2026-11-28."
     }
   ],
   "spenders": [
@@ -187,9 +188,12 @@
       "address": "0x4687239ed32da83ee49bd783094c80cea0a320d4",
       "chain": "bsc",
       "role": "sweeper destination (collector)",
+      "fedBy": [
+        "0xb038def033abf8bccfc16f917f037dfd1a014217"
+      ],
       "evidence": "checked-live",
       "verified": "2026-11-28",
-      "note": "Third collector seen in the NLC scan; 1 of the 116 delegated wallets forwards here. Plain EOA, no code."
+      "note": "Third collector seen in the NLC scan; 1 of the 116 delegated wallets forwards here. Plain EOA, no code. fedBy recorded from that wallet's live destination() read on 2026-11-28: the sole wallet delegated to 0xb038def0\u2026 returns this collector."
     }
   ],
   "executionRelays": [

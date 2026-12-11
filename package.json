@@ -1,14 +1,44 @@
 {
   "name": "sweepcheck",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "description": "Read-only EIP-7702 wallet security checks — CLI, MCP server, hosted API. No keys, no signing, no recovery.",
-  "private": true,
+  "mcpName": "io.github.cantstop113/sweepcheck",
+  "license": "MIT",
+  "author": "Manda Mora (https://github.com/cantstop113)",
+  "homepage": "https://cantstop113.github.io/sweepcheck/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cantstop113/sweepcheck.git"
+  },
+  "bugs": {
+    "url": "https://github.com/cantstop113/sweepcheck/issues"
+  },
+  "keywords": [
+    "mcp",
+    "mcp-server",
+    "eip-7702",
+    "wallet-security",
+    "sweeper",
+    "permit2",
+    "ethereum",
+    "bsc",
+    "crypto-forensics"
+  ],
+  "main": "api.js",
   "bin": {
     "sweepcheck": "./bin/sweepcheck",
     "sweepcheck-mcp": "./bin/sweepcheck-mcp"
   },
+  "files": [
+    "api.js",
+    "bin/",
+    "mcp/",
+    "registry/sweepers.json",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
-    "test": "node test/smoke.js",
+    "test": "node test/smoke.js && node test/mcp.js",
     "mcp": "node bin/sweepcheck-mcp"
   },
   "engines": {

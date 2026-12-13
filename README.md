@@ -1,5 +1,9 @@
 # SweepCheck
 
+[![validate](https://github.com/cantstop113/sweepcheck/actions/workflows/validate.yml/badge.svg?branch=main)](https://github.com/cantstop113/sweepcheck/actions/workflows/validate.yml) [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE) [![Live page](https://img.shields.io/badge/live-cantstop113.github.io%2Fsweepcheck-brightgreen)](https://cantstop113.github.io/sweepcheck/)
+
+![SweepCheck: free, read-only, no keys. Paste an address, get a plain answer.](social-preview.png)
+
 **Is someone sweeping your wallet?** Paste a wallet address and get a plain-language answer: is an EIP-7702 "sweeper" attached that steals every coin sent in, is the wallet blacklisted on a token, and which approvals are set.
 
 Built while helping a real victim, a retired veteran whose wallets were swept, after we had to do all of this by hand on block explorers.
@@ -41,6 +45,14 @@ Networks: BNB Chain, Base, Optimism, Ethereum, Arbitrum, Polygon, Linea, Scroll 
 
 ## What it can't do
 It can't remove a sweeper, revoke approvals, lift a blacklist, or recover funds. Tokens left in a swept wallet can sometimes be recovered with a private bundle transaction; use only reputable help, and never pay upfront fees. Recovery-for-a-fee offers are the most common follow-up scam.
+
+## How we keep results honest
+Reviewers and victims should be able to check every claim here, so the project is built to be verified, not trusted:
+- **Every registry entry carries an evidence tag and a date.** `checked-live` means the bytecode, storage or balance was read on-chain on that date. `reverify-pending` means it was recorded but not yet independently re-checked. Rules for promoting an entry are in [registry/PROCESS.md](registry/PROCESS.md), and every change is dated in [CHANGELOG.md](CHANGELOG.md).
+- **Results are labeled the same way in the tool:** "checked live" or "pattern match", never more certain than the evidence.
+- **CI runs on every push and pull request** ([validate.yml](.github/workflows/validate.yml)): registry JSON and schema integrity, an end-to-end danger-path test against a fake local RPC (a wallet delegated to a known sweeper must report `SWEEPER ATTACHED` and exit 1), and offline tests for the Permit2 and forensics engines. No test touches a real wallet or needs a key.
+- **Zero runtime dependencies.** The web page is one HTML file; the CLI, MCP server and hosted API share one `api.js`. Nothing to install, nothing that can be swapped out upstream.
+- **Read-only by design.** Pull requests that add wallet connections, signing or key input are closed (see [CONTRIBUTING.md](CONTRIBUTING.md)).
 
 ## Contributing
 Add a sweeper to `KNOWN_DELEGATES` only with on-chain evidence: the delegate address, a victim wallet delegated to it, and proof that incoming native coins are forwarded. See [CONTRIBUTING.md](CONTRIBUTING.md), or use the **Report a sweeper** form under Issues. Found a safety problem? See [SECURITY.md](SECURITY.md).

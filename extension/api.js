@@ -51,6 +51,10 @@
     "0xcefd060da801a3f004d6b307f4cab943d1c9b45b": { kind: "sweeper", label: "Forwarder-pattern sweeper (Optimism)" },
     "0xe25db171b622ce6f9e262a0ac84d73790bb54365": { kind: "sweeper", label: "Forwarder-pattern sweeper (BNB Chain)" },
     "0x57678b37823e47b13c17cab41b1e9c264c9d93a3": { kind: "suspicious", label: "Generic executor used by key-testing bots (Base)" },
+    // Found 2026-11-28 scanning all 222 blacklisted wallets on one BNB Chain token.
+    // Neither exposes initialize(address), so the two-selector fingerprint missed both.
+    "0xa19160b1b01396da5fb72927c033fd71c62d79df": { kind: "sweeper", label: "Forwarder sweeper, destination()-only variant (BNB Chain)" },
+    "0xb038def033abf8bccfc16f917f037dfd1a014217": { kind: "sweeper", label: "Forwarder sweeper, destination()-only variant, large build (BNB Chain)" },
   };
 
   // Permit2: one canonical address, deployed to the same address on every chain
@@ -156,6 +160,16 @@
   const UINT48_MAX = (2n ** 48n) - 1n;
   // Forwarder sweeper fingerprint: initialize(address) + destination() selectors in bytecode.
   const SWEEPER_FINGERPRINT = ["c4d66de8", "b269681d"];
+  // Weaker signal, and the reason this exists: not every sweeper family exposes
+  // initialize(address). In the NLC incident (scanned 2026-11-28), 65 of 116 compromised
+  // wallets delegated to 0xa19160b1…, and one more to 0xb038def0… — both expose
+  // destination() with no initialize(address), so the two-selector fingerprint missed
+  // them entirely and their victims were told only "unrecognized contract".
+  //
+  // What actually matters is destination() plus a non-zero forwarding address sitting in
+  // the delegated account's own storage slot 0. That pair is treated as a sweeper.
+  // destination() with an empty slot 0 is reported as suspicious, not confirmed.
+  const SWEEPER_DESTINATION_SEL = "b269681d";
 
   const isAddr = (a) => /^0x[0-9a-fA-F]{40}$/.test((a || "").trim());
   const pad = (a) => a.toLowerCase().replace(/^0x/, "").padStart(64, "0");
@@ -225,23 +239,34 @@
       const known = KNOWN_DELEGATES[d];
       const dcode = ((await rpc(chainKey, "eth_getCode", [d, "latest"])) || "0x").toLowerCase();
       const fingerprint = SWEEPER_FINGERPRINT.every((s) => dcode.includes(s));
+      const partialFingerprint = !fingerprint && dcode.includes(SWEEPER_DESTINATION_SEL);
       let dest = null;
-      if (fingerprint) {
+      if (fingerprint || partialFingerprint) {
         const slot0 = (await rpc(chainKey, "eth_getStorageAt", [addr, "0x0", "latest"])) || "0x";
         const s = slot0.replace(/^0x/, "").padStart(64, "0");
         const a = "0x" + s.slice(-40);
         if (!/^0x0{40}$/.test(a)) dest = a;
       }
-      out.delegate = { address: d, label: known ? known.label : null, kind: known ? known.kind : (fingerprint ? "sweeper" : "unknown"), fingerprint, forwardsTo: dest };
+      // A full fingerprint is a sweeper. destination() on its own is a sweeper only when
+      // this wallet's slot 0 actually holds a forwarding address; otherwise it is flagged
+      // suspicious rather than confirmed.
+      const inferredKind = fingerprint ? "sweeper" : partialFingerprint ? (dest ? "sweeper" : "suspicious") : "unknown";
+      out.delegate = { address: d, label: known ? known.label : null, kind: known ? known.kind : inferredKind,
+        fingerprint, partialFingerprint, forwardsTo: dest };
       if (out.delegate.kind === "sweeper") {
-        out.findings.push({ level: "danger", evidence: known ? "checked live + known sweeper" : "checked live + pattern match",
+        const ev = known ? "checked live + known sweeper"
+          : fingerprint ? "checked live + bytecode fingerprint"
+          : "checked live + forwarding address read from this wallet";
+        out.findings.push({ level: "danger", evidence: ev,
           text: "A SWEEPER is attached to this wallet. Any coins sent to it get forwarded to someone else within seconds. Assume the private key is stolen." + (dest ? " Coins are being forwarded to " + dest + "." : "") });
       } else if (out.delegate.kind === "safe") {
         out.findings.push({ level: "info", evidence: "checked live",
-          text: "Upgraded to " + known.label + ". This is normal if YOU turned on MetaMask's smart account. If you didn't, treat it as suspicious." });
+          text: "Upgraded to " + (known ? known.label : d) + ". This is normal if YOU turned on MetaMask's smart account. If you didn't, treat it as suspicious." });
       } else if (out.delegate.kind === "suspicious") {
-        out.findings.push({ level: "danger", evidence: "checked live + known address",
-          text: "Delegated to " + known.label + ". Assume the private key is stolen." });
+        out.findings.push({ level: "danger", evidence: known ? "checked live + known address" : "checked live + sweeper-shaped code",
+          text: known
+            ? "Delegated to " + known.label + ". Assume the private key is stolen."
+            : "This wallet runs code from an unrecognized contract (" + d + ") that exposes a forwarding function used by sweepers. No forwarding address is set yet, so nothing is being taken right now, but if you didn't set this up yourself, assume the private key is stolen." });
       } else {
         out.findings.push({ level: "warn", evidence: "checked live",
           text: "This wallet runs code from an unrecognized contract (" + d + "). If you didn't set this up yourself, assume the private key is stolen." });

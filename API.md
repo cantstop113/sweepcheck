@@ -12,6 +12,7 @@ The same checks ship in four places, all with **identical result shapes**:
 | Browser | `SweepCheckAPI.check()` via `api.js` | no server, no build step |
 | CLI | [`bin/sweepcheck`](bin/sweepcheck) | exit 0 = clean, 1 = sweeper, 2 = usage/network failure |
 | MCP server | [`bin/sweepcheck-mcp`](bin/sweepcheck-mcp) | tools: `check_wallet`, `get_registry` |
+| Hosted MCP | `https://sweepcheck-lime.vercel.app/api/mcp` | Streamable HTTP, stateless, same tools ([`api/mcp.js`](api/mcp.js)) |
 | Hosted API | `POST https://sweepcheck-lime.vercel.app/api/check` | see [Hosted POST API](#hosted-post-api) below |
 
 If you're integrating SweepCheck into your own site, wallet, or exchange

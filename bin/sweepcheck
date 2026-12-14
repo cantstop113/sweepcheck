@@ -5,6 +5,10 @@
 const api = require("../api.js");
 const pkg = require("../package.json");
 
+// `sweepcheck mcp` starts the MCP server on stdio, so `npx -y sweepcheck mcp`
+// works as an MCP client command (same as the sweepcheck-mcp binary).
+if (process.argv[2] === "mcp") { require("./sweepcheck-mcp"); return; }
+
 const opts = { chains: null, json: false, token: null, spenders: null, permit2: false, forensics: false, timeout: 120 };
 const positional = [];
 const argv = process.argv.slice(2);
@@ -16,6 +20,7 @@ function help(code) {
 
 Usage:
   sweepcheck <0xaddress> [options]
+  sweepcheck mcp                 start the MCP server (stdio) for AI agents
 
 Options:
   --chains <a,b>     chains to check (default: all)

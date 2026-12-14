@@ -31,3 +31,9 @@ jobs:
 
       - name: Verdict e2e test (fake RPC, danger path)
         run: node test/verdict.js
+
+      - name: MCP transports test (stdio + hosted HTTP, fake RPC)
+        run: node test/mcp.js
+
+      - name: Registry server.json parses
+        run: node -e "const s=JSON.parse(require('fs').readFileSync('server.json','utf8')); const p=require('./package.json'); if (s.version!==p.version||s.packages[0].version!==p.version||s.name!==p.mcpName) { console.error('server.json and package.json disagree on version or name'); process.exit(1) } console.log('server.json ok')"

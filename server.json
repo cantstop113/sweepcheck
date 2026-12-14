@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.cantstop113/sweepcheck",
+  "title": "SweepCheck",
+  "description": "Read-only EIP-7702 sweeper check: delegation, Permit2 approvals, forensics. No keys, no signing.",
+  "repository": {
+    "url": "https://github.com/cantstop113/sweepcheck",
+    "source": "github"
+  },
+  "version": "2.1.0",
+  "websiteUrl": "https://cantstop113.github.io/sweepcheck/",
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "sweepcheck",
+      "version": "2.1.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp"
+        }
+      ]
+    }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://sweepcheck-lime.vercel.app/api/mcp"
+    }
+  ]
+}

@@ -2,6 +2,10 @@
 
 Dated changes to `registry/sweepers.json` (and the feed's schema). Newest first. The feed's `updated` field matches the newest entry here.
 
+## 2026-12-10
+
+- **Reconciliation**: collector `0x4687239e…` given its required `fedBy` → `0xb038def0…`, and delegate `0xb038def0…` given the matching `forwardsTo` → `0x4687239e…`. Both read from the 2026-11-28 NLC frozen-wallet scan: the sole wallet delegated to `0xb038def0…` returns `0x4687239e…` from a live `destination()` read, and the collector/delegate counts reconcile exactly (106→`0x02b1c6ca…`, 7→`0x091a3014…`, 1→`0x4687239e…`). Fixes the `fedBy` smoke failure.
+
 ## 2026-12-04
 
 - **MCP Registry packaging:** MCP logic moved to `mcp/core.js`, shared by the stdio server (`bin/sweepcheck-mcp`, also `sweepcheck mcp`) and a new hosted **Streamable HTTP** endpoint, `api/mcp.js` → `https://sweepcheck-lime.vercel.app/api/mcp` (stateless, JSON responses, CORS open, 20 wallet checks/min/IP best effort, 50s per-check cap under Vercel's 60s). Tools now carry `readOnlyHint` annotations and titles; `initialize` negotiates protocol versions 2025-11-25 back to 2024-11-05 and sends server instructions; unknown chain names are a tool error instead of a silent skip. `package.json` is publishable (`mcpName: io.github.cantstop113/sweepcheck`, `files` allowlist); `server.json` added and validated against the registry's 2025-12-11 schema. `test/mcp.js` (both stdio entry points + HTTP + full danger path on a fake RPC) wired into CI. Publishing steps: [PUBLISHING.md](PUBLISHING.md). No registry feed entries changed.

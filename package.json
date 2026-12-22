@@ -38,10 +38,10 @@
     "LICENSE"
   ],
   "scripts": {
-    "test": "node test/smoke.js && node test/mcp.js",
+    "test": "node test/smoke.js && node test/permit2.js && node test/forensics.js && node test/verdict.js && node test/failover.js && node test/mcp.js",
     "mcp": "node bin/sweepcheck-mcp"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   }
 }

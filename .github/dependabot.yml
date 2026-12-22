@@ -1,0 +1,11 @@
+# SweepCheck has zero runtime dependencies, so the only thing to keep current
+# is the GitHub Actions used by CI. Dependabot opens a PR when one updates.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "ci"

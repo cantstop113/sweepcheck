@@ -272,6 +272,13 @@ actually show.
   in `chains` still appears, with `error` set to a message and its other
   fields set to `null` — the whole call does not fail just because one
   chain had trouble.
+- Each RPC request has its own time limit (10 seconds by default), and each
+  explorer request has one too (15 seconds). A node that accepts the
+  connection but never answers is treated like a dead one: SweepCheck moves
+  on to the next node for that chain, and if every node fails the chain's
+  `error` says so (for example `timed out after 10000ms`). Embedders can
+  change the limits through `SweepCheckAPI.TIMEOUTS` (`rpcMs`, `explorerMs`;
+  `0` turns a limit off).
 - The same applies to the `token` result if a token check was requested
   but failed.
 

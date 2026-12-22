@@ -175,13 +175,36 @@
   const pad = (a) => a.toLowerCase().replace(/^0x/, "").padStart(64, "0");
   const hexToBig = (h) => (h && h !== "0x" ? BigInt(h) : 0n);
 
+  // Per-request time limits. Without them a public endpoint that accepts the
+  // connection and then never answers holds the whole check until the
+  // caller's wall-clock cap (CLI 120s, hosted 50s) — and the next RPC in the
+  // list never gets tried. With them, a hung endpoint fails over like a dead
+  // one. Mutable so tests and embedders can tune them; 0 turns a limit off.
+  const TIMEOUTS = { rpcMs: 10000, explorerMs: 15000 };
+
+  // fetch + body read under one time limit (the body can stall too). `read`
+  // turns the Response into whatever the caller needs. Where AbortController
+  // is missing, it degrades to a plain fetch with no limit.
+  async function timedFetch(url, opts, ms, read) {
+    if (!ms || typeof AbortController === "undefined") return read(await fetch(url, opts));
+    const ctrl = new AbortController();
+    const t = setTimeout(() => ctrl.abort(), ms);
+    try {
+      return await read(await fetch(url, Object.assign({}, opts, { signal: ctrl.signal })));
+    } catch (e) {
+      if (ctrl.signal.aborted) throw new Error("timed out after " + ms + "ms");
+      throw e;
+    } finally {
+      clearTimeout(t);
+    }
+  }
+
   async function rpc(chainKey, method, params) {
     const errs = [];
     for (const url of CHAINS[chainKey].rpcs) {
       try {
-        const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" },
-          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
-        const j = await r.json();
+        const j = await timedFetch(url, { method: "POST", headers: { "content-type": "application/json" },
+          body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) }, TIMEOUTS.rpcMs, (r) => r.json());
         if (j.error) { errs.push(j.error.message || "rpc error"); continue; }
         return j.result;
       } catch (e) { errs.push(String(e && e.message || e)); }
@@ -450,16 +473,23 @@
   // One request to the explorer logs API, with the burst-quota retry.
   // Returns the result array, or null on any failure (challenge page, error
   // payload, still-429 after retry) — null means "fall through to RPC".
+  // One timed explorer request. A 429's body is not read (it's often an HTML
+  // page); every other body is parsed as JSON. Throws on timeout/bad JSON.
+  function explorerFetch(url, headers) {
+    return timedFetch(url, { headers }, TIMEOUTS.explorerMs, async (r) =>
+      r.status === 429 ? { status: 429, ok: false, j: null } : { status: r.status, ok: r.ok, j: await r.json() });
+  }
+
   async function explorerGet(url, headers) {
     try {
-      let res = await fetch(url, { headers });
+      let res = await explorerFetch(url, headers);
       if (res.status === 429) {
         // Burst quota, not a dead endpoint — breathe once and retry.
         // Still limited after that → null → the RPC path below decides.
         await new Promise((r) => setTimeout(r, 1500));
-        res = await fetch(url, { headers });
+        res = await explorerFetch(url, headers);
       }
-      const j = await res.json();
+      const j = res.j;
       if (!res.ok || !j || !Array.isArray(j.result)) return null;
       return j.result;
     } catch (e) {
@@ -474,12 +504,12 @@
   // put that phrase in result itself — both read as [].
   async function explorerAccountGet(url, headers) {
     try {
-      let res = await fetch(url, { headers });
+      let res = await explorerFetch(url, headers);
       if (res.status === 429) {
         await new Promise((r) => setTimeout(r, 1500));
-        res = await fetch(url, { headers });
+        res = await explorerFetch(url, headers);
       }
-      const j = await res.json();
+      const j = res.j;
       if (!res.ok || !j) return null;
       if (Array.isArray(j.result)) return j.result;
       if (j.status === "0" && typeof j.result === "string" && /no transactions|not found|no records/i.test(j.result)) return [];
@@ -1004,7 +1034,7 @@
     return result;
   }
 
-  const SweepCheckAPI = { check, checkWallet, checkToken, scanPermit2, scanForensics, CHAINS, KNOWN_DELEGATES, KNOWN_SPENDERS, isAddr, formatUnits, loadRegistry, applyRegistry, SWEEPER_FINGERPRINT };
+  const SweepCheckAPI = { check, checkWallet, checkToken, scanPermit2, scanForensics, CHAINS, TIMEOUTS, KNOWN_DELEGATES, KNOWN_SPENDERS, isAddr, formatUnits, loadRegistry, applyRegistry, SWEEPER_FINGERPRINT };
 
   if (typeof module !== "undefined" && module.exports) {
     module.exports = SweepCheckAPI;

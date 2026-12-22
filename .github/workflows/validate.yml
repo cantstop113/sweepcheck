@@ -4,15 +4,31 @@ on:
   push:
   pull_request:
 
+# Read-only token: this workflow only checks out and runs tests.
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run.
+concurrency:
+  group: validate-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # Supported, maintained Node lines (package.json "engines").
+        node: ["22", "24"]
+    name: validate (node ${{ matrix.node }})
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: "22"
+          node-version: ${{ matrix.node }}
 
       - name: Registry JSON parses
         run: node -e "JSON.parse(require('fs').readFileSync('registry/sweepers.json','utf8')); console.log('registry JSON ok')"
@@ -31,6 +47,9 @@ jobs:
 
       - name: Verdict e2e test (fake RPC, danger path)
         run: node test/verdict.js
+
+      - name: RPC failover test (hung endpoint skipped after its time limit)
+        run: node test/failover.js
 
       - name: MCP transports test (stdio + hosted HTTP, fake RPC)
         run: node test/mcp.js

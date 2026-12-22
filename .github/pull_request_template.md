@@ -9,7 +9,7 @@
 ## Checklist
 
 - [ ] Still read-only: no wallet connection, signing, or key input
-- [ ] `npm test` and the other `test/*.js` pass locally
+- [ ] `npm test` passes locally (it runs every `test/*.js`)
 - [ ] `api.js` and `extension/api.js` are byte-identical (`cmp api.js extension/api.js`)
 - [ ] CHANGELOG.md updated for any registry or schema change
 - [ ] No victim names or personal details

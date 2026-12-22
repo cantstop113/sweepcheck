@@ -2,6 +2,13 @@
 
 Dated changes to `registry/sweepers.json` (and the feed's schema). Newest first. The feed's `updated` field matches the newest entry here.
 
+## 2026-12-22
+
+- **Resilience:** every RPC request now has its own time limit (10 s) and every explorer request one too (15 s). Before, a public node that accepted the connection and never answered held the whole check until the overall cap, and the next node in the chain's list was never tried; now it fails over like a dead node, and a chain whose nodes all hang reports `timed out after …ms`. Limits are exposed as `SweepCheckAPI.TIMEOUTS`. Both `api.js` copies byte-identical; `test/failover.js` (hung node → healthy node, hung-only → honest timeout) added to CI.
+- **CI / tooling:** `npm test` now runs all six tests (it ran two). CI runs on Node 22 and 24 with a read-only token, a 10-minute cap and cancel-on-new-push. `engines` raised from `>=18` to `>=22` (Node 18 and 20 no longer get security updates). CodeQL scanning (JavaScript, Python, workflows) and Dependabot for GitHub Actions added.
+- Docs: `docs/ARCHITECTURE.md` (module map, check flow, failure handling, invariants); API.md error handling covers the time limits.
+- No registry feed entries changed.
+
 ## 2026-12-10
 
 - **Reconciliation**: collector `0x4687239e…` given its required `fedBy` → `0xb038def0…`, and delegate `0xb038def0…` given the matching `forwardsTo` → `0x4687239e…`. Both read from the 2026-11-28 NLC frozen-wallet scan: the sole wallet delegated to `0xb038def0…` returns `0x4687239e…` from a live `destination()` read, and the collector/delegate counts reconcile exactly (106→`0x02b1c6ca…`, 7→`0x091a3014…`, 1→`0x4687239e…`). Fixes the `fedBy` smoke failure.
